@@ -37,6 +37,7 @@ class ChapterModel(BaseModel):
 	isFirstBookChapter: bool
 	isFirstVolumeChapter: bool
 	html: str
+	aiTranslation: dict | None = None
 
 class BranchChapterModel(BaseModel):
 	"""Branch chapter model."""

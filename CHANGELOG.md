@@ -14,4 +14,4 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Chapter header parsing.
 - Used Melon HTML elements.
 - Paid chapters support.
-- AI chapters option.
+- Check for AI.

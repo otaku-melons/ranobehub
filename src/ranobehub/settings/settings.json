@@ -1,5 +1,6 @@
 {
-    "custom": {
-        "rh_session": "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyIjp7ImlkIjo2NDg2LCJuYW1lIjoiZHViMTQwMSIsImVtYWlsIjoidmxhZC5taWxvc3RhQHlhbmRleC5ydSIsInJvbGVzIjpbXSwiY3JlYXRlZEF0IjoiMjAxOC0wNC0wN1QxODozNjo0Ni4wMDBaIn0sImlhdCI6MTc5Mzc5NDI4OSwiZXhwIjoxOTUxNDc0Mjg5fQ.VYB7Sa-EN3NrIP4DlunWeZZfELjUbn0miKKbS7OKTpU"
-    }
+	"custom": {
+		"rh_session": "",
+		"check_for_ai": true
+	}
 }

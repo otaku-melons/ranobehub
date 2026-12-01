@@ -160,6 +160,9 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		footnotes_data: dict[str, Footnote] = self.__get_footnotes(soup)
 		tag_index: int = -1
 
+		if self.settings.custom.check_for_ai:
+			chapter.extra_data.set("is_ai", bool(model.aiTranslation))
+
 		for element in soup.contents:
 			tag_index += 1
 
@@ -291,6 +294,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 				if self.settings.common.pretty:
 					parsed_header = self.chapter_header_parser.parse(item.title)
 					buffer.set_name(parsed_header.name)
+					buffer.set_chapter_type(parsed_header.chapter_type)
 
 					if parsed_header.number:
 						if buffer.number and buffer.number != parsed_header.number:
@@ -300,6 +304,9 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 
 				else:
 					buffer.set_name(item.title)
+
+				if self.settings.custom.check_for_ai:
+					buffer.extra_data.set("is_ai", None)
 
 				branch.add_chapter(buffer)
 
