@@ -564,8 +564,9 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			if person_image := persons_images.get(person_id):
 				person.add_image(person_image)
 
-			if description_block:
-				paragraph = Paragraph(description_block.get_text(), allow_footnotes = False)
+			description: str | None = description_block.get_text() if description_block else None
+			if description:
+				paragraph = Paragraph(description, allow_footnotes = False)
 				person.set_description(paragraph)
 
 			persons.append(person)
