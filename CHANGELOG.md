@@ -11,6 +11,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 
 ### ✨ Added
 - Amending signals.
+- Genres and tags getters.
 - Parser distributed as package.
 - Chapter header parsing.
 - Used Melon HTML elements.
