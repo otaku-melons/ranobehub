@@ -24,6 +24,7 @@ from .modules.models import ChapterModel, ChaptersModel
 if TYPE_CHECKING:
 	from bs4._typing import AttributeValueList
 
+	from melon.core.base.parser.structs import AmendResult
 	from melon.core.html.base_elements import BaseElement
 
 	from . import SourceOperator as SourceOperator
@@ -45,7 +46,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		return self.__html_parser
 
 	@override
-	def _amend(self, branch: Branch, chapter: Chapter) -> str | None:
+	def _amend(self, branch: Branch, chapter: Chapter) -> "AmendResult | None":
 		"""
 		Amend chapter content.
 
@@ -54,7 +55,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			chapter (Chapter): Chapter
 
 		Returns:
-			str | None: Optional additional message about amending result.
+			AmendResult | None: Amend result or `None` if success (result will be automatically created based on chapter content).
 		"""
 
 		self.__fill_chapter_elements(chapter)
@@ -297,9 +298,6 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 					buffer.set_chapter_type(parsed_header.chapter_type)
 
 					if parsed_header.number:
-						if buffer.number and buffer.number != parsed_header.number:
-							self.portals.printer.warning(f"Chapter [b]{buffer.id}[/b] number redefined in header.")
-
 						buffer.set_number(parsed_header.number)
 
 				else:

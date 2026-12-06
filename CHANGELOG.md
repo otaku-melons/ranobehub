@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For visual categorization of changes emojis are used in accordance with [gitmoji](https://gitmoji.dev).
 
-## [1.1.0] - 2026-12-01
+## [1.1.0] - 2026-12-06
 
 ### ✨ Added
+- Amending signals.
 - Parser distributed as package.
 - Chapter header parsing.
 - Used Melon HTML elements.
