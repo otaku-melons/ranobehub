@@ -13,6 +13,8 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 - Determine AI chapters on branches building step.
 
 ### 🐛 Fixed
+- Chapter name extraction from first paragraph.
+- Images parsing from `<figure>` HTML tag.
 - Chapters numbering for Japan books.
 
 ## [1.1.0] - 2026-12-06

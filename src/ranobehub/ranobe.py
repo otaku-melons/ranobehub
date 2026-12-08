@@ -180,6 +180,11 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 					if blockquote:
 						elements.append(blockquote)
 
+				case "figure":
+
+					if images := self.__extract_images_from_tag(element):
+						elements.extend(images)
+
 				case "p":
 
 					if images := self.__extract_images_from_tag(element):
@@ -714,7 +719,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			bool: `True` if tag has chapter data.
 		"""
 
-		text :str = tag.get_text().strip()
+		text: str = tag.get_text().strip()
 		result = self.chapter_header_parser.parse(text)
 
 		if result.volume and not chapter.volume:
@@ -723,8 +728,8 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		if result.number and not chapter.number:
 			chapter.set_number(result.number)
 
-		if result.name and not chapter.name:
-			chapter.set_name(result.name)
+			if result.name and not chapter.name:
+				chapter.set_name(result.name)
 
 		if all((
 			result.number,
