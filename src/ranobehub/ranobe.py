@@ -19,7 +19,7 @@ from melon.core.html.footnote import Footnote
 from melon.sdk.chapter_header_parser import ChapterHeaderParser
 from melon.sdk.html_parser import HyperTextParser
 
-from .modules.models import ChapterModel, ChaptersModel
+from .modules.models import BranchChapterModel, ChapterModel, ChaptersModel
 
 if TYPE_CHECKING:
 	from bs4._typing import AttributeValueList
@@ -161,9 +161,6 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		footnotes_data: dict[str, Footnote] = self.__get_footnotes(soup)
 		tag_index: int = -1
 
-		if self.settings.custom.check_for_ai:
-			chapter.extra_data.set("is_ai", bool(model.aiTranslation))
-
 		for element in soup.contents:
 			tag_index += 1
 
@@ -304,7 +301,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 					buffer.set_name(item.title)
 
 				if self.settings.custom.check_for_ai:
-					buffer.extra_data.set("is_ai", None)
+					buffer.extra_data.set("is_ai", self.__is_ai_chapter(item))
 
 				branch.add_chapter(buffer)
 
@@ -610,6 +607,28 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 
 		if status_value in determinations:
 			self.title.data.set_status(determinations[status_value])
+
+	def __is_ai_chapter(self, chapter_data: BranchChapterModel) -> bool:
+		"""
+		Check is chapter AI translated by translation branch members.
+
+		Args:
+			chapter_data (BranchChapterModel): Chapter data.
+
+		Returns:
+			bool: `True` if AI translator in members.
+		"""
+
+		for translator in chapter_data.translationOptions:
+
+			if translator.slug != "main":
+				continue
+
+			for member in translator.memberDetails:
+				if member.isAi:
+					return True
+
+		return False
 
 	def __parse_main_data(self):
 		"""Parse title main data."""

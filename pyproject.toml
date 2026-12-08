@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "ranobehub"
-version = "1.1.0"
+version = "1.1.1"
 description = "Melon parser module for RanobeHub."
 readme = "README.md"
 authors = [
