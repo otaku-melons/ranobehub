@@ -11,6 +11,7 @@ from melon.core.base.formats.base_format.branch import Branch
 from melon.core.base.formats.base_format.enums import Status
 from melon.core.base.formats.base_format.person import Person
 from melon.core.base.formats.ranobe.chapter import Chapter
+from melon.core.base.formats.ranobe.enums import ChapterType
 from melon.core.base.parser.presets import BaseRanobeParser
 from melon.core.base.structs.image import ImageData, ImageType
 from melon.core.html.elements import Paragraph
@@ -280,7 +281,6 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			for item in model.items:
 				buffer = Chapter(self, item.id)
 				buffer.set_volume(item.volume)
-				buffer.set_number(item.number)
 				buffer.set_is_paid(item.paid)
 				buffer.set_workers(tuple(
 					member
@@ -289,14 +289,14 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 					if member != "Неизвестно"
 				))
 
+				parsed_header = self.chapter_header_parser.parse(item.title)
+				buffer.set_chapter_type(parsed_header.chapter_type)
+
+				if buffer.type in (None, ChapterType.chapter):
+					buffer.set_number(parsed_header.number)
+
 				if self.settings.common.pretty:
-					parsed_header = self.chapter_header_parser.parse(item.title)
 					buffer.set_name(parsed_header.name)
-					buffer.set_chapter_type(parsed_header.chapter_type)
-
-					if parsed_header.number:
-						buffer.set_number(parsed_header.number)
-
 				else:
 					buffer.set_name(item.title)
 

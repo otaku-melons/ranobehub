@@ -12,6 +12,9 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ### ✨ Added
 - Determine AI chapters on branches building step.
 
+### 🐛 Fixed
+- Chapters numbering for Japan books.
+
 ## [1.1.0] - 2026-12-06
 
 ### ✨ Added
