@@ -74,7 +74,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			Sequence[str]: Source genres.
 		"""
 
-		return tuple(item.title for item in self.__request_attributes_data().tags)
+		return tuple(item.title.strip() for item in self.__request_attributes_data().tags)
 
 	@override
 	def _get_tags(self) -> "Sequence[str]":
@@ -85,7 +85,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			Sequence[str]: Source tags.
 		"""
 
-		return tuple(item.title for item in self.__request_attributes_data().events)
+		return tuple(item.title.strip() for item in self.__request_attributes_data().events)
 
 	@override
 	def _is_title_exists(self, slug: str) -> bool | None:
