@@ -181,9 +181,12 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 						elements.append(blockquote)
 
 				case "figure":
-
 					if images := self.__extract_images_from_tag(element):
 						elements.extend(images)
+
+				case "ol" | "ul":
+					for child in element.find_all("li"):
+						elements.extend(self.html_parser.parse_paragraphs(child, allow_footnotes = True))
 
 				case "p":
 
@@ -415,16 +418,21 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			ParsingError: Empty footnote.
 		"""
 
-		footnotes_list: Tag | None = soup.find("ol")
+		orgered_lists: tuple[Tag, ...] = tuple(soup.find_all("ol"))
 
-		if not footnotes_list:
+		if not orgered_lists:
 			return {}
 
+		footnotes_list = orgered_lists[-1]
 		result: dict[str, Footnote] = {}
 
 		for list_element in footnotes_list.find_all("li"):
+
+			if not list_element.has_attr("id"):
+				continue
+
 			anchor: Tag | None = list_element.find("a")
-			footnote_id: str = str(list_element["id"]).split("-", maxsplit = 1)[-1]
+			footnote_id: str = str(list_element["id"])
 
 			if anchor and anchor.get_text().strip() == "↑":
 				anchor.decompose()
@@ -442,6 +450,9 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 				raise exceptions.parsing.ParsingError("Empty footnote.")
 
 			result[footnote_id] = Footnote(tuple(footnote_elements), footnote_id)
+
+		if result:
+			footnotes_list.decompose()
 
 		return result
 
@@ -687,18 +698,21 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		if not footnotes:
 			return
 
-		for anchor in tag.find_all("a"):
+		for anchor in tag.find_all(("a", "span")):
 			anchor_id: AttributeValueList | str | None = anchor.attrs.get("id")
 
 			if not anchor_id:
 				continue
 
-			footnote_id: str = str(anchor_id).split("-", maxsplit = 1)[-1]
+			footnote_id: str = str(anchor_id).replace("ref", "note")
 
 			if footnote_id not in footnote_id:
 				raise exceptions.parsing.ParsingError(f"Unbound footnote {footnote_id}.")
 
-			footnote_content = "".join(element.to_html() for element in footnotes[footnote_id].elements)
+			footnote_content: str = "".join(
+				element.to_html()
+				for element in footnotes[footnote_id].elements
+			)
 			footnote_soup = BeautifulSoup(footnote_content, "html.parser")
 
 			anchor.clear()
@@ -739,4 +753,3 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			self.portals.printer.warning(f"Chapter [b]{chapter.id}[/b] content redefining number: API gives {chapter.number}, text contains {result.number}.")
 
 		return bool(result)
-
