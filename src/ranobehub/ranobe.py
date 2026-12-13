@@ -129,7 +129,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			source: str = str(image["src"])
 
 			if not source.startswith("http"):
-				source = f"https://{self.manifest.domain}{source}"
+				source = f"https://{self.source_operator.domain}{source}"
 
 			image["src"] = source
 			image_data: ImageData | None = self.html_parser.parse_image(image)
@@ -150,7 +150,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			chapter (Chapter): Ranobe chapter.
 		"""
 
-		response = self.requestor.get(f"https://{self.manifest.domain}/api/chapters/{chapter.id}")
+		response = self.requestor.get(f"https://{self.source_operator.domain}/api/chapters/{chapter.id}")
 
 		if not response.ok or not response.json:
 			self.portals.request_error(response, "Unable get chapter content.")
@@ -275,7 +275,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		branch: Branch = Branch(self.title.data.id)
 
 		while True:
-			response = self.requestor.get(f"https://{self.manifest.domain}/api/books/{self.title.data.id}/chapters", params = params)
+			response = self.requestor.get(f"https://{self.source_operator.domain}/api/books/{self.title.data.id}/chapters", params = params)
 
 			if not response.ok or not response.json:
 				self.portals.request_error(response, "Unable to request branch data.")
@@ -378,7 +378,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 				continue
 
 			image_uri: str = image_query[0].split("?", maxsplit = 1)[0]
-			image_data = ImageData(f"https://{self.manifest.domain}{image_uri}", ImageType.Cover)
+			image_data = ImageData(f"https://{self.source_operator.domain}{image_uri}", ImageType.Cover)
 			covers.append(image_data)
 
 		self.title.data.set_covers(covers)
@@ -541,14 +541,14 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 				person_id: int = int(match.group(1))
 				image_id: str = match.group(3)
 
-				persons_images[person_id] = ImageData(f"https://{self.manifest.domain}/api/media/{image_id}", ImageType.Person)
+				persons_images[person_id] = ImageData(f"https://{self.source_operator.domain}/api/media/{image_id}", ImageType.Person)
 
 		return persons_images
 
 	def __get_persons(self):
 		"""Get title persons."""
 
-		response = self.requestor.get(f"https://{self.manifest.domain}/ranobe/{self.title.data.slug}/characters")
+		response = self.requestor.get(f"https://{self.source_operator.domain}/ranobe/{self.title.data.slug}/characters")
 
 		if not response.ok or not response.text:
 			self.portals.request_error(response, "Unable to request persons.")
@@ -676,7 +676,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			BeautifulSoup: Title page HTML.
 		"""
 
-		response = self.requestor.get(f"https://{self.manifest.domain}/ranobe/{self.title.data.slug}")
+		response = self.requestor.get(f"https://{self.source_operator.domain}/ranobe/{self.title.data.slug}")
 
 		if not response.ok or not response.text:
 			self.portals.request_error(response, "Unable request title page.")
@@ -710,8 +710,9 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 				raise exceptions.parsing.ParsingError(f"Unbound footnote {footnote_id}.")
 
 			footnote_content: str = "".join(
-				element.to_html()
+				html
 				for element in footnotes[footnote_id].elements
+				if (html := element.to_html()) is not None
 			)
 			footnote_soup = BeautifulSoup(footnote_content, "html.parser")
 

@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For visual categorization of changes emojis are used in accordance with [gitmoji](https://gitmoji.dev).
 
-## [1.1.1]
+## [1.1.1] - 2026-12-13
 
 ### ✨ Added
 - Determine AI chapters on branches building step.
+
+### 🔥 Removed
+- Manifest.
 
 ### 🐛 Fixed
 - Ordered and unordered lists parsing.

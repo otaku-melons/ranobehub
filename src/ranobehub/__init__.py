@@ -39,6 +39,12 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 		return CustomSettingsModel
 
 	@override
+	def _export_domain(self) -> str:
+		"""Export source domain."""
+
+		return "ranobehub.org"
+
+	@override
 	def _export_source_properties(self) -> SourceProperties:
 		"""
 		Export source properties.
@@ -99,14 +105,12 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 			bool | None: Title existing status or `None` if unable check.
 		"""
 
-		response = self.requestor.get(f"https://{self.manifest.domain}/ranobe/{slug}")
+		response = self.requestor.get(f"https://{self.domain}/ranobe/{slug}")
 
 		if response.ok:
 			return True
 		elif response.status_code == 404:
 			return False
-
-		return None
 
 	@override
 	def _post_init(self):
@@ -125,7 +129,7 @@ class SourceOperator(BaseSourceOperator[CustomSettingsModel]):
 		if self.__attributes_cache:
 			return self.__attributes_cache
 
-		response = self.requestor.get(f"https://{self.manifest.domain}/ranobe")
+		response = self.requestor.get(f"https://{self.domain}/ranobe")
 
 		if not response.ok or not response.text:
 			self.portals.request_error(response, "Unable to request catalog.")
