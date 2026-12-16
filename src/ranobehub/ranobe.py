@@ -1,3 +1,4 @@
+import posixpath
 import re
 from typing import TYPE_CHECKING, Literal, override
 from urllib.parse import parse_qs, urlparse
@@ -128,6 +129,9 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		for image in tag.find_all("img"):
 			source: str = str(image["src"])
 
+			if source.startswith(".."):
+				source = posixpath.normpath("/" + source)
+
 			if not source.startswith("http"):
 				source = f"https://{self.source_operator.domain}{source}"
 
@@ -139,6 +143,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 				continue
 
 			images.append(image_data)
+			image.decompose()
 
 		return tuple(images)
 
@@ -189,13 +194,13 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 						elements.extend(self.html_parser.parse_paragraphs(child, allow_footnotes = True))
 
 				case "p":
-
-					if images := self.__extract_images_from_tag(element):
-						elements.extend(images)
-						continue
+					images: tuple[ImageData, ...] = self.__extract_images_from_tag(element)
 
 					self.__transform_footnotes(element, footnotes_data)
 					elements.extend(self.html_parser.parse_paragraphs(element, allow_footnotes = True))
+
+					if images:
+						elements.extend(images)
 
 				case "hr":
 					line = Paragraph("* * *")
