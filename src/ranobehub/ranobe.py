@@ -621,8 +621,12 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		if not tag:
 			return
 
-		year: int = int(str(tag.get_text()))
-		self.title.data.set_publication_year(year)
+		value: str = tag.get_text()
+
+		if not value.isdigit():
+			return
+
+		self.title.data.set_publication_year(int(value))
 
 	def __get_status(self, soup: BeautifulSoup):
 		"""
