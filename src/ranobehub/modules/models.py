@@ -2,6 +2,10 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
+class EphemeralChapterDataModel(BaseModel):
+
+	scheduled_at: datetime | None = None
+
 class MemberDetailsModel(BaseModel):
 	"""Member details model."""
 

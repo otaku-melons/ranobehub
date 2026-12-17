@@ -21,7 +21,12 @@ from melon.core.html.footnote import Footnote
 from melon.sdk.chapter_header_parser import ChapterHeaderParser
 from melon.sdk.html_parser import HyperTextParser
 
-from .modules.models import BranchChapterModel, ChapterModel, ChaptersModel
+from .modules.models import (
+	BranchChapterModel,
+	ChapterModel,
+	ChaptersModel,
+	EphemeralChapterDataModel,
+)
 
 if TYPE_CHECKING:
 	from bs4._typing import AttributeValueList
@@ -162,7 +167,12 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 
 		response = self.requestor.get(f"https://{self.source_operator.domain}/api/chapters/{chapter.id}")
 
+		# Skip paid chapter (without subscription access).
 		if response.status_code == 402:
+			return
+
+		# Skip scheduled paid chapters.
+		if response.status_code == 404 and chapter.get_validated_ephemeral_data(EphemeralChapterDataModel).scheduled_at:
 			return
 
 		if not response.ok or not response.json:
@@ -324,6 +334,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 				if self.settings.custom.check_for_ai:
 					buffer.extra_data.set("is_ai", self.__is_ai_chapter(item))
 
+				buffer.set_ephemeral_data(EphemeralChapterDataModel(scheduled_at = item.scheduledFor))
 				branch.add_chapter(buffer)
 
 			page += 1
