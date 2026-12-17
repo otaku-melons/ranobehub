@@ -127,6 +127,11 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		images: list[ImageData] = []
 
 		for image in tag.find_all("img"):
+
+			if not image.has_attr("src"):
+				self.portals.printer.warning("Image without source found. Skipped.")
+				continue
+
 			source: str = str(image["src"])
 
 			if source.startswith(".."):
