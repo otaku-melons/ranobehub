@@ -10,6 +10,7 @@ For visual categorization of changes emojis are used in accordance with [gitmoji
 ## [1.1.2] 
 
 ### 🐛 Fixed
+- Paid chapter raises exception.
 - Images without sources.
 - Text extraction from paragraphs with images.
 - Domain in relative images URI.

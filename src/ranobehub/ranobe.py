@@ -162,6 +162,9 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 
 		response = self.requestor.get(f"https://{self.source_operator.domain}/api/chapters/{chapter.id}")
 
+		if response.status_code == 402:
+			return
+
 		if not response.ok or not response.json:
 			self.portals.request_error(response, "Unable get chapter content.")
 
